@@ -1,16 +1,16 @@
-name: Build SIContainer USB Installers (Windows & macOS)
+name: Build SIContainer USB Installers (Windows, macOS & Linux)
 on:
   workflow_dispatch:
     inputs:
       source_sha:
         description: Source commit or branch in hongson117/InfinitySideload
         required: false
-        default: 'feat/sicontainer'
+        default: 'main'
       release_tag:
         description: Release tag in hongson117/InfinitySideload-releases to bundle Sideload.ipa from
         required: true
       publish_release:
-        description: Upload isl-windows.zip & isl-macos-universal.zip to the release and repo
+        description: Upload Windows, macOS & Linux installers to the release and repo
         type: boolean
         default: true
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: hongson117/InfinitySideload
-          ref: ${{ inputs.source_sha || 'feat/sicontainer' }}
+          ref: ${{ inputs.source_sha || 'main' }}
           ssh-key: ${{ secrets.ICONTAINER_SOURCE_READ_KEY }}
           persist-credentials: false
           show-progress: false
@@ -61,7 +61,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $package = New-Item -ItemType Directory -Path out/isl-windows
-          Copy-Item windows/target/release/isl-cli.exe,windows/Cai-iSideload.bat,windows/Kiem-tra-goi.ps1 -Destination $package
+          Copy-Item windows/target/release/isl-cli.exe,windows/Cai-iSideload.bat,windows/Kiem-tra-goi.ps1,windows/Fix-Lockdown-Windows.bat,installer-common/Loopback.conf -Destination $package
           Copy-Item windows/README.md -Destination (Join-Path $package 'HUONG-DAN.md')
           $releaseInput = New-Item -ItemType Directory -Path out/release-input
           gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --pattern Sideload.ipa --pattern SHA256SUMS.txt --pattern BUILD-SOURCE.json --dir $releaseInput.FullName
@@ -93,7 +93,7 @@ jobs:
             SHA256SUMS-windows.txt
 
   macos:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 35
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: hongson117/InfinitySideload
-          ref: ${{ inputs.source_sha || 'feat/sicontainer' }}
+          ref: ${{ inputs.source_sha || 'main' }}
           ssh-key: ${{ secrets.ICONTAINER_SOURCE_READ_KEY }}
           persist-credentials: false
           show-progress: false
@@ -145,7 +145,7 @@ jobs:
           else
             echo 'Intel execution unavailable on this runner; both slices verified by lipo.'
           fi
-          cp macos/Cai-iSideload.command macos/README-VI.txt out/iSideload-macOS/
+          cp macos/Cai-iSideload.command macos/README-VI.txt installer-common/Loopback.conf out/iSideload-macOS/
           chmod 755 out/iSideload-macOS/Cai-iSideload.command out/iSideload-macOS/isl-mac
           bash -n out/iSideload-macOS/Cai-iSideload.command
           mkdir -p out/release-input
@@ -155,7 +155,7 @@ jobs:
           echo "${EXPECTED_SHA}  out/iSideload-macOS/Sideload.ipa" | shasum -a 256 -c -
           python3 scripts/verify_installer_app.py out/iSideload-macOS --tag "$RELEASE_TAG" --platform macos-universal --installer-source "$(git rev-parse HEAD)"
           python3 scripts/generate_notices.py --manifest-path macos/Cargo.toml --platform aarch64-apple-darwin --output out/iSideload-macOS/ThirdPartyNotices.txt
-          (cd out/iSideload-macOS && shasum -a 256 isl-mac Sideload.ipa Cai-iSideload.command README-VI.txt ThirdPartyNotices.txt BUILD-SOURCE.json INSTALLER-BUILD.json > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
+          (cd out/iSideload-macOS && shasum -a 256 isl-mac Sideload.ipa Cai-iSideload.command README-VI.txt Loopback.conf ThirdPartyNotices.txt BUILD-SOURCE.json INSTALLER-BUILD.json > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
           ditto -c -k --keepParent out/iSideload-macOS isl-macos-universal.zip
           shasum -a 256 isl-macos-universal.zip > SHA256SUMS-macos.txt
       - uses: actions/upload-artifact@v4
@@ -167,9 +167,72 @@ jobs:
             isl-macos-universal.zip
             SHA256SUMS-macos.txt
 
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: hongson117/InfinitySideload
+          ref: ${{ inputs.source_sha || 'main' }}
+          ssh-key: ${{ secrets.ICONTAINER_SOURCE_READ_KEY }}
+          persist-credentials: false
+          show-progress: false
+          submodules: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: linux
+          key: linux-x86_64-sicontainer
+          cache-on-failure: true
+      - name: Test shared USB transfer and launcher
+        run: |
+          cargo test --locked --manifest-path linux/Cargo.toml
+          bash -n linux/Cai-iSideload.sh
+      - name: Build native Linux x86_64 binary
+        run: |
+          SOURCE_SHA=$(git rev-parse HEAD)
+          export ISL_GIT_SHA=${SOURCE_SHA:0:7}
+          export RUSTFLAGS="--remap-path-prefix=${GITHUB_WORKSPACE}=/src --remap-path-prefix=${HOME}/.cargo=/deps/cargo"
+          cargo build --locked --release --manifest-path linux/Cargo.toml
+          linux/target/release/isl-linux --self-test
+          linux/target/release/isl-linux --help
+          linux/target/release/isl-linux --version
+      - name: Package and validate Linux installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/iSideload-Linux
+          cp linux/target/release/isl-linux out/iSideload-Linux/isl-linux
+          tr -d '\r' < linux/Cai-iSideload.sh > out/iSideload-Linux/Cai-iSideload.sh
+          cp linux/README-VI.txt installer-common/Loopback.conf out/iSideload-Linux/
+          chmod 755 out/iSideload-Linux/isl-linux out/iSideload-Linux/Cai-iSideload.sh
+          bash -n out/iSideload-Linux/Cai-iSideload.sh
+          mkdir -p out/release-input
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern Sideload.ipa --pattern SHA256SUMS.txt --pattern BUILD-SOURCE.json --dir out/release-input
+          cp out/release-input/Sideload.ipa out/release-input/BUILD-SOURCE.json out/iSideload-Linux/
+          EXPECTED_SHA=$(awk '/Sideload\.ipa$/ {print $1}' out/release-input/SHA256SUMS.txt)
+          echo "${EXPECTED_SHA}  out/iSideload-Linux/Sideload.ipa" | sha256sum -c -
+          python3 scripts/verify_installer_app.py out/iSideload-Linux --tag "$RELEASE_TAG" --platform linux-x86_64 --installer-source "$(git rev-parse HEAD)"
+          python3 scripts/generate_notices.py --manifest-path linux/Cargo.toml --platform x86_64-unknown-linux-gnu --output out/iSideload-Linux/ThirdPartyNotices.txt
+          (cd out/iSideload-Linux && sha256sum isl-linux Sideload.ipa Cai-iSideload.sh README-VI.txt Loopback.conf ThirdPartyNotices.txt BUILD-SOURCE.json INSTALLER-BUILD.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          tar -czf isl-linux-x86_64.tar.gz -C out iSideload-Linux
+          sha256sum isl-linux-x86_64.tar.gz > SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isl-linux-package
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            isl-linux-x86_64.tar.gz
+            SHA256SUMS-linux.txt
+
   publish:
     if: ${{ inputs.publish_release }}
-    needs: [windows, macos]
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -179,31 +242,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
       - uses: actions/download-artifact@v4
         with:
           pattern: isl-*-package
           path: installer-files
           merge-multiple: true
-      - name: Upload Windows & macOS installers to release and update repo
+      - name: Upload Windows, macOS & Linux installers to release and update repo
         run: |
           set -euo pipefail
           cd installer-files
-          shasum -a 256 -c SHA256SUMS-windows.txt
-          shasum -a 256 -c SHA256SUMS-macos.txt
-          gh release upload "$RELEASE_TAG" isl-windows.zip isl-macos-universal.zip --clobber --repo "$GITHUB_REPOSITORY"
+          sha256sum -c SHA256SUMS-windows.txt
+          sha256sum -c SHA256SUMS-macos.txt
+          sha256sum -c SHA256SUMS-linux.txt
+          gh release upload "$RELEASE_TAG" isl-windows.zip isl-macos-universal.zip isl-linux-x86_64.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
           cd ..
           cp installer-files/isl-windows.zip ./isl-windows.zip
           cp installer-files/isl-macos-universal.zip ./isl-macos-universal.zip
-          shasum -a 256 isl-macos-universal.zip isl-windows.zip > SHA256SUMS.txt
+          cp installer-files/isl-linux-x86_64.tar.gz ./isl-linux-x86_64.tar.gz
+          sha256sum isl-linux-x86_64.tar.gz isl-macos-universal.zip isl-windows.zip > SHA256SUMS.txt
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern BUILD-SOURCE.json --dir installer-files/release-metadata
           python3 - <<'PY'
           import hashlib, json, os, pathlib
           tag = os.environ["RELEASE_TAG"]
           win_p = pathlib.Path("isl-windows.zip")
           mac_p = pathlib.Path("isl-macos-universal.zip")
+          lin_p = pathlib.Path("isl-linux-x86_64.tar.gz")
           win_sha = hashlib.sha256(win_p.read_bytes()).hexdigest()
           mac_sha = hashlib.sha256(mac_p.read_bytes()).hexdigest()
+          lin_sha = hashlib.sha256(lin_p.read_bytes()).hexdigest()
           manifest_p = pathlib.Path("INSTALLERS.json")
           if manifest_p.exists():
               data = json.loads(manifest_p.read_text(encoding="utf-8"))
@@ -212,18 +280,27 @@ jobs:
               assert tag == f"v{app_meta['version']}-b{app_meta['build']}"
               data["app_version"] = app_meta["version"]
               data["app_build"] = str(app_meta["build"])
+              data["latest_app_release"] = tag
+              data["latest_app_build"] = str(app_meta["build"])
               data["packages"]["windows"]["sha256"] = win_sha
               data["packages"]["windows"]["bytes"] = win_p.stat().st_size
               data["packages"]["windows"]["release_url"] = f"https://github.com/hongson117/InfinitySideload-releases/releases/download/{tag}/isl-windows.zip"
               data["packages"]["macos"]["sha256"] = mac_sha
               data["packages"]["macos"]["bytes"] = mac_p.stat().st_size
               data["packages"]["macos"]["release_url"] = f"https://github.com/hongson117/InfinitySideload-releases/releases/download/{tag}/isl-macos-universal.zip"
+              data["packages"]["linux"] = {
+                  "file": "isl-linux-x86_64.tar.gz",
+                  "sha256": lin_sha,
+                  "bytes": lin_p.stat().st_size,
+                  "release_url": f"https://github.com/hongson117/InfinitySideload-releases/releases/download/{tag}/isl-linux-x86_64.tar.gz",
+              }
               manifest_p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add isl-windows.zip isl-macos-universal.zip SHA256SUMS.txt INSTALLERS.json
+          git add isl-windows.zip isl-macos-universal.zip isl-linux-x86_64.tar.gz SHA256SUMS.txt INSTALLERS.json
           if ! git diff --cached --quiet; then
-            git commit -m "Publish Windows & macOS USB installers for ${RELEASE_TAG}"
+            git commit -m "Publish Windows, macOS & Linux USB installers for ${RELEASE_TAG}"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi

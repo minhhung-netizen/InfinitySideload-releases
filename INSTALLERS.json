@@ -1,20 +1,40 @@
 {
-  "version": "v0.1.0-b1048",
+  "version": "v0.1.0-b1106",
   "app_version": "0.1.0",
-  "app_build": "1048",
+  "app_build": "1106",
   "packages": {
     "windows": {
       "file": "isl-windows.zip",
-      "sha256": "8e5424c33a7ce997180b4af9ded3e2da6ee9e8057ae1178e54dcb5518f3ec013",
-      "bytes": 22596747,
-      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1048/isl-windows.zip"
+      "sha256": "c2332159a955f6ffc8d444471360e97c57b4ae387910e646db64bedc0a4d7b44",
+      "bytes": 23519144,
+      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-windows.zip"
     },
     "macos": {
       "file": "isl-macos-universal.zip",
-      "sha256": "07a5e86a544b52900152e5fe62a63dc1826ccc3596387393ffc995768980e8c3",
-      "bytes": 25917166,
-      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1048/isl-macos-universal.zip"
+      "sha256": "0ef9f08a7e136e4c2df308b1ba86c99846d6ea361b3da72ea54b3c4f5a333800",
+      "bytes": 26816719,
+      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-macos-universal.zip"
+    },
+    "open_minis": {
+      "min_ios": "27.0",
+      "script": "install.sh",
+      "script_sha256": "b13720f466df0f7904bed551f893894f1a5f6f711260a0cbd327eb734ca3007f",
+      "script_bytes": 2933,
+      "script_url": "https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/install.sh",
+      "binary": "isl-boot-aarch64",
+      "binary_sha256": "91d5182dcaef9a8b93aaba409ea884481926b38574a4d5718392718fde8928d7",
+      "binary_bytes": 10306576,
+      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1094/isl-boot-aarch64",
+      "guide_url": "https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/OPEN-MINIS.md"
+    },
+    "linux": {
+      "file": "isl-linux-x86_64.tar.gz",
+      "sha256": "b1606bded4d76566c0c8b718196b1cc136db4ea832ad4405374b06eb1d8b3b25",
+      "bytes": 23538523,
+      "release_url": "https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-linux-x86_64.tar.gz"
     }
   },
-  "self_update_feed": "https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/app-updates.json"
+  "self_update_feed": "https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/app-updates.json",
+  "latest_app_release": "v0.1.0-b1106",
+  "latest_app_build": "1106"
 }

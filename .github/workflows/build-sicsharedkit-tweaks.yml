@@ -1,0 +1,50 @@
+name: Build SICSharedKit Tweaks (arm64 iOS 17+)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Commit SHA in hongson117/InfinitySideload
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build-tweaks:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Checkout InfinitySideload source
+        uses: actions/checkout@v4
+        with:
+          repository: hongson117/InfinitySideload
+          ref: ${{ inputs.source_sha || 'main' }}
+          ssh-key: ${{ secrets.ICONTAINER_SOURCE_READ_KEY }}
+          persist-credentials: false
+          show-progress: false
+          submodules: false
+
+      - name: Run macOS host unit tests (SICSharedKitTests)
+        run: make -C tweaks test
+
+      - name: Build arm64 iOS 17+ standalone dylibs
+        run: make -C tweaks all
+
+      - name: Verify zero Substrate / ElleKit / Swift dependencies
+        run: make -C tweaks verify-deps
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd tweaks/dist
+          shasum -a 256 *.dylib > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Upload compiled dylibs
+        uses: actions/upload-artifact@v4
+        with:
+          name: SICSharedKit-Tweaks-arm64
+          path: tweaks/dist/*
+          if-no-files-found: error

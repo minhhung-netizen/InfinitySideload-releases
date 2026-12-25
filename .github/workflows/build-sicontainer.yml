@@ -58,9 +58,9 @@ jobs:
             echo 'Core regression tests failed; private diagnostics were not uploaded.'
             exit 1
           fi
-  ios:
-    runs-on: macos-15-intel
-    timeout-minutes: 45
+  bootstrap:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     env:
       SOURCE_SHA: ${{ inputs.source_sha }}
       BUILD_NUMBER: ${{ inputs.build_number }}
@@ -79,8 +79,92 @@ jobs:
           persist-credentials: false
           show-progress: false
           submodules: false
+      - name: Install musl toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq musl-tools
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+      - name: Test and build static isl-boot for Open Minis (aarch64 musl)
+        run: |
+          if [[ ! -f bootstrap/isl-boot/Cargo.toml ]]; then
+            echo "No bootstrap/isl-boot present on this commit; skipping."
+            exit 0
+          fi
+          export CARGO_TERM_COLOR=never
+          cargo test --locked --manifest-path bootstrap/isl-boot/Cargo.toml >/tmp/isl-boot-tests.log 2>&1 || {
+            tail -n 35 /tmp/isl-boot-tests.log || true
+            echo 'isl-boot unit tests failed.'
+            exit 1
+          }
+          export CC_aarch64_unknown_linux_musl=musl-gcc
+          export AR_aarch64_unknown_linux_musl=ar
+          export RUSTFLAGS="--remap-path-prefix=${GITHUB_WORKSPACE}=/src --remap-path-prefix=${HOME}/.cargo=/deps/cargo"
+          cargo build --locked --release --target aarch64-unknown-linux-musl --manifest-path bootstrap/isl-boot/Cargo.toml >/tmp/isl-boot-build.log 2>&1 || {
+            tail -n 35 /tmp/isl-boot-build.log || true
+            echo 'isl-boot musl build failed.'
+            exit 1
+          }
+          mkdir -p publish-boot
+          cp bootstrap/isl-boot/target/aarch64-unknown-linux-musl/release/isl-boot publish-boot/isl-boot-aarch64
+          chmod 755 publish-boot/isl-boot-aarch64
+          ./publish-boot/isl-boot-aarch64 --version
+          ./publish-boot/isl-boot-aarch64 --help >/dev/null
+          tr -d '\r' < bootstrap/install.sh > publish-boot/install.sh.tpl
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('publish-boot/isl-boot-aarch64') != ''
+        with:
+          name: Sideload-public-boot-${{ env.BUILD_NUMBER }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            publish-boot/isl-boot-aarch64
+            publish-boot/install.sh.tpl
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - name: Validate build request
+        run: |
+          if [[ -n "$SOURCE_SHA" ]]; then [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; fi
+          if [[ -z "$BUILD_NUMBER" ]]; then BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER)); fi
+          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          repository: hongson117/InfinitySideload
+          ref: ${{ inputs.source_sha || 'feat/sicontainer' }}
+          ssh-key: ${{ secrets.ICONTAINER_SOURCE_READ_KEY }}
+          fetch-depth: 0
+          persist-credentials: false
+          show-progress: false
+          submodules: false
       - name: Record source identity
         run: echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Check native dynamic loader error preservation
+        run: |
+          if [[ -f scripts/test_guest_dlopen.py ]]; then
+            python3 scripts/test_guest_dlopen.py --baseline-ref 77c5762206c69350faea8d5ec5064fda4676611f
+          fi
+      - name: Check scoped purchase callback diagnostics
+        run: |
+          if [[ -f tests/SICStoreKitDiagnosticsTests.m ]]; then
+            (
+              set -e
+              clang -fobjc-arc -fblocks -framework Foundation ios/iContainer/SICStoreKitDiagnostics.m tests/SICStoreKitDiagnosticsTests.m -o /tmp/store-diagnostics-tests
+              /tmp/store-diagnostics-tests
+              /tmp/store-diagnostics-tests --unexpected-signature
+            ) >/tmp/store-diagnostics-tests.log 2>&1 || {
+              grep -E 'error:|^FAIL|^CHECK FAILED' /tmp/store-diagnostics-tests.log | head -n 12 || true
+              echo 'Purchase callback diagnostics tests failed; source snippets were not uploaded.'
+              exit 1
+            }
+            echo 'Scoped purchase callback diagnostics tests passed.'
+          fi
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
@@ -106,6 +190,10 @@ jobs:
             /tmp/lifecycle-tests
             swiftc -parse-as-library ios/iSideload/Core/PairingRecord.swift tests/PairingRecordTests.swift -o /tmp/pair-tests
             /tmp/pair-tests
+            if [[ -f tests/LoopbackVPNTests.swift ]]; then
+              swiftc -parse-as-library ios/iSideload/Core/LoopbackVPN.swift tests/LoopbackVPNTests.swift -o /tmp/vpn-tests
+              /tmp/vpn-tests
+            fi
             swiftc -parse-as-library ios/iSideload/Core/Models.swift ios/iSideload/Core/LiveContainerSigning.swift tests/LiveContainerSigningTests.swift -o /tmp/lc-tests
             /tmp/lc-tests
             swiftc -parse-as-library ios/iContainer/ContainerGuest.swift tests/ContainerGuestTests.swift -o /tmp/guest-tests
@@ -113,6 +201,10 @@ jobs:
             if [[ -f tests/SIShortcutTests.swift ]]; then
               swiftc -parse-as-library ios/iContainer/SIShortcut.swift tests/SIShortcutTests.swift -o /tmp/shortcut-tests
               /tmp/shortcut-tests
+            fi
+            if [[ -f tests/NativeSwitcherTests.swift ]]; then
+              swiftc -parse-as-library ios/iSideload/Core/SlotTopology.swift ios/iSideload/Core/NativeLibraryModels.swift ios/iSideload/Core/AppIDQuotaLedger.swift ios/iSideload/Core/NativeLibraryStore.swift ios/iSideload/Core/NativeActivationManager.swift tests/NativeSwitcherTests.swift -o /tmp/native-switcher-tests
+              /tmp/native-switcher-tests
             fi
             if [[ -f tests/SILunarCalendarTests.swift ]]; then
               swiftc -parse-as-library ios/SIContainerWidget/SILunarCalendar.swift tests/SILunarCalendarTests.swift -o /tmp/lunar-tests
@@ -125,9 +217,32 @@ jobs:
               clang -fobjc-arc -fblocks -framework Foundation ios/iContainer/SICURLInterception.m tests/SICURLInterceptionTests.m -o /tmp/url-interception-tests
               /tmp/url-interception-tests
             fi
+            if [[ -f tests/SICMSHookAndBootRecoveryTests.m ]]; then
+              clang -fobjc-arc -fblocks -framework Foundation ios/iContainer/SICHookSafety.m tests/SICMSHookAndBootRecoveryTests.m -o /tmp/hook-safety-tests
+              /tmp/hook-safety-tests
+            fi
             if [[ -f tests/SIWidgetBridgeTests.m ]]; then
               clang -fobjc-arc -fblocks -framework Foundation -framework JavaScriptCore -framework ImageIO -framework CoreGraphics ios/SIContainerWidget/SIWidgetRuntime.m tests/SIWidgetBridgeTests.m -o /tmp/widget-bridge-tests
               /tmp/widget-bridge-tests
+            fi
+            if [[ -f tests/SICUTTypeVirtualizationTests.swift ]]; then
+              clang -c -fobjc-arc -fblocks ios/iContainer/SICUTTypeVirtualization.m -o /tmp/SICUTTypeVirtualization.o
+              swiftc -parse-as-library -import-objc-header ios/iContainer/SICUTTypeVirtualization.h /tmp/SICUTTypeVirtualization.o tests/SICUTTypeVirtualizationTests.swift -framework Foundation -framework UniformTypeIdentifiers -o /tmp/uttype-tests
+              /tmp/uttype-tests
+            fi
+            if [[ -f tests/SICUserNotificationsVirtualizationTests.m ]]; then
+              clang -fobjc-arc -fblocks -framework Foundation -framework UserNotifications ios/iContainer/SICUserNotificationsVirtualization.m tests/SICUserNotificationsVirtualizationTests.m -o /tmp/un-virtualization-tests
+              /tmp/un-virtualization-tests
+            fi
+            if [[ -f tests/SICYouTubeHLSBridgeTests.m ]]; then
+              clang -fobjc-arc -fblocks -framework Foundation ios/iContainer/SICYouTubeHLSBridge.m tests/SICYouTubeHLSBridgeTests.m -o /tmp/yt-hls-bridge-tests
+              /tmp/yt-hls-bridge-tests
+            fi
+            if [[ -f tests/SICCertBridgeTests.m ]]; then
+              clang -fobjc-arc -fblocks -framework Foundation -framework Security ios/SICCertBridge/SICCertBridge.m tests/SICCertBridgeTests.m -o /tmp/cert-bridge-tests
+              /tmp/cert-bridge-tests
+              SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+              xcrun --sdk iphoneos clang -target arm64-apple-ios17.0 -isysroot "$SDK" -fobjc-arc -fapplication-extension -fsyntax-only ios/SICCertBridge/SICCertBridge.m
             fi
             python3 -m venv /tmp/ic-python
             /tmp/ic-python/bin/python -m pip install --quiet pyyaml
@@ -153,6 +268,9 @@ jobs:
           ) >/tmp/macho-smoke.log 2>&1 || { echo 'Native Mach-O preparation check failed; private diagnostics were not uploaded.'; exit 1; }
       - name: Build unsigned SIContainerRunner1, SIContainerRunner2, and SIContainer
         run: |
+          if [[ -f ios/SICZaloShareExtension/SICZaloShareViewController.m ]]; then
+            xcodebuild -project SIContainer.xcodeproj -scheme SICZaloShareExtension -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build >/tmp/zaloshare-build.log 2>&1 || { grep -E "error:|xcodebuild:" /tmp/zaloshare-build.log | tail -n 20 || true; echo 'SICZaloShareExtension build failed.'; exit 1; }
+          fi
           xcodebuild -project SIContainer.xcodeproj -scheme SIContainerRunner1 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build >/tmp/runner1-build.log 2>&1 || { grep -E "error:|xcodebuild:" /tmp/runner1-build.log | tail -n 20 || true; echo 'Runner1 build failed.'; exit 1; }
           xcodebuild -project SIContainer.xcodeproj -scheme SIContainerRunner2 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build >/tmp/runner2-build.log 2>&1 || { grep -E "error:|xcodebuild:" /tmp/runner2-build.log | tail -n 20 || true; echo 'Runner2 build failed.'; exit 1; }
           xcodebuild -project SIContainer.xcodeproj -scheme SIContainer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build >/tmp/app-build.log 2>&1 || { grep -E "error:|xcodebuild:" /tmp/app-build.log | tail -n 20 || true; echo 'Main app build failed.'; exit 1; }
@@ -175,6 +293,35 @@ jobs:
           fi
           test -f "$APP/PlugIns/SIContainerWidget.appex/SIContainerWidget"
           xcrun strip -x "$APP/PlugIns/SIContainerWidget.appex/SIContainerWidget"
+          SHARE_APPEX=build/Build/Products/Release-iphoneos/SIContainerShareExtension.appex
+          if [[ -d "$SHARE_APPEX" && ! -d "$APP/PlugIns/SIContainerShareExtension.appex" ]]; then
+            mkdir -p "$APP/PlugIns"
+            cp -R "$SHARE_APPEX" "$APP/PlugIns/SIContainerShareExtension.appex"
+          fi
+          if [[ -f "$APP/PlugIns/SIContainerShareExtension.appex/SIContainerShareExtension" ]]; then
+            xcrun strip -x "$APP/PlugIns/SIContainerShareExtension.appex/SIContainerShareExtension"
+            /usr/libexec/PlistBuddy -c "Add :ISLGitSHA string ${SOURCE_SHA:0:7}" "$APP/PlugIns/SIContainerShareExtension.appex/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :ISLGitSHA ${SOURCE_SHA:0:7}" "$APP/PlugIns/SIContainerShareExtension.appex/Info.plist"
+          fi
+          if [[ -f ios/SICCertBridge/SICCertBridge.m ]]; then
+            CERT_BRIDGE_FW=build/Build/Products/Release-iphoneos/SICCertBridge.framework
+            if [[ -d "$CERT_BRIDGE_FW" && ! -d "$APP/Frameworks/SICCertBridge.framework" ]]; then
+              mkdir -p "$APP/Frameworks"
+              cp -R "$CERT_BRIDGE_FW" "$APP/Frameworks/SICCertBridge.framework"
+            fi
+            test -f "$APP/Frameworks/SICCertBridge.framework/SICCertBridge"
+            rm -rf "$APP/Frameworks/SICCertBridge.framework/Headers" "$APP/Frameworks/SICCertBridge.framework/Modules"
+            xcrun strip -x "$APP/Frameworks/SICCertBridge.framework/SICCertBridge"
+          fi
+          ZALO_SHARE_APPEX=build/Build/Products/Release-iphoneos/SICZaloShareExtension.appex
+          if [[ -d "$ZALO_SHARE_APPEX" ]]; then
+            test -f "$ZALO_SHARE_APPEX/SICZaloShareExtension"
+            xcrun strip -x "$ZALO_SHARE_APPEX/SICZaloShareExtension"
+            rm -rf /tmp/zalo-share-stage
+            mkdir -p /tmp/zalo-share-stage
+            cp -R "$ZALO_SHARE_APPEX" /tmp/zalo-share-stage/SICZaloShareExtension.appex
+            (cd /tmp/zalo-share-stage && zip -qry "$GITHUB_WORKSPACE/$APP/SICZaloShareExtension.zip" SICZaloShareExtension.appex)
+            test -f "$APP/SICZaloShareExtension.zip"
+          fi
           /usr/libexec/PlistBuddy -c "Add :ISLGitSHA string ${SOURCE_SHA:0:7}" "$APP/PlugIns/SIContainerWidget.appex/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :ISLGitSHA ${SOURCE_SHA:0:7}" "$APP/PlugIns/SIContainerWidget.appex/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :ISLGitSHA ${SOURCE_SHA:0:7}" "$APP/Info.plist"
           cp publish/SideloadRunner1.ipa "$APP/SideloadRunner1.ipa"
@@ -187,23 +334,67 @@ jobs:
           python3 scripts/audit_release.py publish/SideloadRunner2.ipa --expected-sha "${SOURCE_SHA:0:7}" --output publish/runner2-audit.json >/tmp/audit-r2.log 2>&1
           (cd publish && shasum -a 256 Sideload.ipa SideloadRunner1.ipa SideloadRunner2.ipa > SHA256SUMS.txt)
           python3 - <<'PY'
-          import os,json,pathlib,plistlib
-          info=plistlib.loads(pathlib.Path('out/Payload/SIContainer.app/Info.plist').read_bytes())
-          r1_info=plistlib.loads(pathlib.Path('out-runner1/Payload/SIContainerRunner1.app/Info.plist').read_bytes())
-          r2_info=plistlib.loads(pathlib.Path('out-runner2/Payload/SIContainerRunner2.app/Info.plist').read_bytes())
-          assert info['CFBundleShortVersionString']==os.environ['SOURCE_VERSION'], 'Packaged version differs from committed target'
-          assert r1_info['CFBundleShortVersionString']==os.environ['SOURCE_VERSION'], 'Runner1 version differs from committed target'
-          assert r2_info['CFBundleShortVersionString']==os.environ['SOURCE_VERSION'], 'Runner2 version differs from committed target'
+          import datetime, hashlib, json, os, pathlib, plistlib, struct, uuid
+          def macho_id(path):
+              raw_b = pathlib.Path(path).read_bytes()
+              sha = hashlib.sha256(raw_b).hexdigest()
+              lc_uuid = None
+              if len(raw_b) >= 32 and struct.unpack_from('<I', raw_b, 0)[0] == 0xFEEDFACF:
+                  ncmds = struct.unpack_from('<I', raw_b, 16)[0]
+                  off = 32
+                  for _ in range(ncmds):
+                      if off + 8 > len(raw_b):
+                          break
+                      cmd, cmdsize = struct.unpack_from('<II', raw_b, off)
+                      if cmd == 0x1B and cmdsize >= 24 and off + 24 <= len(raw_b):
+                          lc_uuid = str(uuid.UUID(bytes=raw_b[off+8:off+24])).upper()
+                          break
+                      if cmdsize < 8:
+                          break
+                      off += cmdsize
+              return {'uuid': lc_uuid, 'macho_sha256': sha}
+          info = plistlib.loads(pathlib.Path('out/Payload/SIContainer.app/Info.plist').read_bytes())
+          r1_info = plistlib.loads(pathlib.Path('out-runner1/Payload/SIContainerRunner1.app/Info.plist').read_bytes())
+          r2_info = plistlib.loads(pathlib.Path('out-runner2/Payload/SIContainerRunner2.app/Info.plist').read_bytes())
+          exp_sha7 = os.environ['SOURCE_SHA'][:7]
+          exp_ver = os.environ['SOURCE_VERSION']
+          exp_build = str(os.environ['BUILD_NUMBER'])
+          assert info['CFBundleShortVersionString'] == exp_ver, 'Packaged version differs from committed target'
+          assert r1_info['CFBundleShortVersionString'] == exp_ver, 'Runner1 version differs from committed target'
+          assert r2_info['CFBundleShortVersionString'] == exp_ver, 'Runner2 version differs from committed target'
+          assert str(info['CFBundleVersion']) == exp_build and str(r1_info['CFBundleVersion']) == exp_build and str(r2_info['CFBundleVersion']) == exp_build, 'Build number mismatch across targets'
+          assert info['ISLGitSHA'] == exp_sha7 and r1_info['ISLGitSHA'] == exp_sha7 and r2_info['ISLGitSHA'] == exp_sha7, 'ISLGitSHA mismatch across targets'
+          diag_src = pathlib.Path('ios/iContainer/SICStoreKitDiagnostics.h')
+          if diag_src.is_file():
+              assert '#define SIC_STOREKIT_DIAGNOSTICS_DEFAULT 0' in diag_src.read_text(encoding='utf-8'), 'StoreKit diagnostics must default to OFF (0)'
+          artifact_hashes = {
+              name: hashlib.sha256(pathlib.Path(f'publish/{name}').read_bytes()).hexdigest()
+              for name in ('Sideload.ipa', 'SideloadRunner1.ipa', 'SideloadRunner2.ipa')
+          }
+          binary_ids = {
+              'SIContainer': macho_id('out/Payload/SIContainer.app/SIContainer'),
+              'SIContainerRunner1': macho_id('out-runner1/Payload/SIContainerRunner1.app/SIContainerRunner1'),
+              'SIContainerRunner2': macho_id('out-runner2/Payload/SIContainerRunner2.app/SIContainerRunner2'),
+              'SIContainerWidget': macho_id('out/Payload/SIContainer.app/PlugIns/SIContainerWidget.appex/SIContainerWidget'),
+          }
           pathlib.Path('publish/BUILD-SOURCE.json').write_text(json.dumps({
-              'source_commit':os.environ['SOURCE_SHA'],
-              'build':str(info['CFBundleVersion']),
-              'product':'InfinitySideload',
-              'bundle_id':info['CFBundleIdentifier'],
-              'runner1_bundle_id':r1_info['CFBundleIdentifier'],
-              'runner2_bundle_id':r2_info['CFBundleIdentifier'],
-              'version':info['CFBundleShortVersionString'],
-              'unsigned':True
-          }))
+              'source_repository': 'hongson117/InfinitySideload',
+              'source_commit': os.environ['SOURCE_SHA'],
+              'release_repository': os.environ.get('GITHUB_REPOSITORY', 'hongson117/InfinitySideload-releases'),
+              'workflow_commit': os.environ.get('GITHUB_SHA', ''),
+              'workflow_run_id': os.environ.get('GITHUB_RUN_ID', ''),
+              'artifact_sha256': artifact_hashes,
+              'binary_build_id': binary_ids,
+              'git_sha_embedded': info['ISLGitSHA'],
+              'build_timestamp': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+              'build': str(info['CFBundleVersion']),
+              'product': 'InfinitySideload',
+              'bundle_id': info['CFBundleIdentifier'],
+              'runner1_bundle_id': r1_info['CFBundleIdentifier'],
+              'runner2_bundle_id': r2_info['CFBundleIdentifier'],
+              'version': info['CFBundleShortVersionString'],
+              'unsigned': True
+          }, indent=2) + '\n', encoding='utf-8')
           pathlib.Path('publish/ThirdPartyNotices.txt').write_bytes(pathlib.Path('out/Payload/SIContainer.app/ThirdPartyNotices.txt').read_bytes())
           PY
       - uses: actions/upload-artifact@v4
@@ -224,7 +415,7 @@ jobs:
 
   publish:
     if: ${{ inputs.publish_release }}
-    needs: [shortcut-tests, core-tests, ios]
+    needs: [shortcut-tests, core-tests, bootstrap, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -6,6 +6,23 @@
 >
 > SHA-256 của ZIP: `6B6F24A6CB97EF47C260E6D0C4BD6ECD7585F4FE504E65144E10BB001A64D381`
 
+> **Kho tải về công khai. Mã nguồn ứng dụng và bộ cài được lưu trong kho riêng tư (Private).** Kho này phân phối các gói đã biên dịch, hướng dẫn, thông tin cập nhật và các script hỗ trợ phát hành/trang tạo icon; không chứa mã nguồn ứng dụng iOS hoặc chương trình cài đặt Windows/macOS.
+
+| Tải bản mới nhất (`v0.1.0-b1106`) | Liên kết |
+| :--- | :--- |
+| **Cấu hình WireGuard cục bộ (`Loopback.conf` · 0 cần VPS)** | [Tải `Loopback.conf`](https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/Loopback.conf) · [App WireGuard chính chủ (App Store)](https://apps.apple.com/app/id1441195209) |
+| **Cài không cần PC (iOS 27+ · `a-Shell mini` + WireGuard)** | [Tải `a-Shell mini` (App Store)](https://apps.apple.com/app/id1543537943) · Xem mục **Nhánh 1A** bên dưới *(Open Minis đã bị Apple gỡ khỏi App Store)* |
+| Bộ cài USB Windows — gói 1106 (x64) | [Tải `isl-windows.zip`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-windows.zip) |
+| Bộ cài USB macOS — gói 1106 (Intel / Apple Silicon) | [Tải `isl-macos-universal.zip`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-macos-universal.zip) |
+| Bộ cài USB Linux — gói 1106 (`x86_64`) | [Tải `isl-linux-x86_64.tar.gz`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/isl-linux-x86_64.tar.gz) |
+| Ứng dụng chính (`v0.1.0-b1106`) | [Tải `Sideload.ipa`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/Sideload.ipa) |
+| Bộ chạy 1 (`v0.1.0-b1106`) | [Tải `SideloadRunner1.ipa`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/SideloadRunner1.ipa) |
+| Bộ chạy 2 (`v0.1.0-b1106`) | [Tải `SideloadRunner2.ipa`](https://github.com/hongson117/InfinitySideload-releases/releases/download/v0.1.0-b1106/SideloadRunner2.ipa) |
+
+> 🔔 **Cập nhật quan trọng (Tháng 12/2026 — Build `1097`):** Apple đã gỡ `LocalDevVPN` & `Open Minis` khỏi App Store và chặn loopback trên `sing-box`. Từ **`v0.1.0-b1097`**, **∞Sideload** đã tích hợp thẳng **bộ phản xạ WireGuard cục bộ (`127.0.0.1:51820`)** ngay bên trong ứng dụng (**0 cần VPS, chạy offline `<1 ms`**), dùng trực tiếp app **[WireGuard chính chủ miễn phí trên App Store (`id1441195209`)](https://apps.apple.com/app/id1441195209)** và giữ đúng 2 VPN theo ưu tiên **`LocalDevVPN › WireGuard`**. Trên iOS 27+, hướng dẫn cài không cần PC đã chuyển sang **[`a-Shell mini`](https://apps.apple.com/app/id1543537943)**.
+
+**Lưu ý về “Source code (zip / tar.gz)” trên GitHub Releases:** GitHub tự tạo hai liên kết này từ nội dung kho phân phối công khai tại tag phát hành. Chúng không phải mã nguồn ứng dụng trong kho Private. Để cài đặt, chọn các gói tải trong bảng trên.
+
 **Hệ thống Sideload & Đa Container tự gia hạn không cần máy tính cho iPhone/iPad (iOS/iPadOS 17.4+ & iOS 27).**  
 Hỗ trợ đầy đủ song ngữ **Tiếng Việt (`VI`)** và **Tiếng Anh (`EN`)**.  
 ✨ **Credit by HongSon (`@hongson117`)**
@@ -30,26 +47,69 @@ Trước đây, để vượt giới hạn **3 ứng dụng** của tài khoản
 | **2. Đa nhiệm 3 nhân thật trong RAM (`★★★`)** | **Tận dụng 100% cả 3 slot Apple ID Free** thành **3 nhân chạy độc lập** (`∞Sideload Chính` + `∞Sideload 1` + `∞Sideload 2`). Mở **3 ứng dụng cùng lúc trên RAM**, vuốt chuyển qua lại trong App Switcher mượt mà không bị đóng hay tải lại! | SideStore chiếm cố định 1 slot (không chạy được guest app). Muốn chạy đa nhiệm phải tự nhân bản & cấu hình `LiveContainer 2` thủ công, rất dễ đụng độ App ID. |
 | **3. Tự động điều phối RAM & Giữ nền phát nhạc (`Audio Pin`)** | **Bộ điều phối thông minh**: Tự nhận diện nhân nào đang rảnh để nạp ứng dụng mới mà không tắt ứng dụng đang mở. Tích hợp nút **Giữ nền phát** giúp YouTube, Spotify... phát nhạc liên tục dưới nền và khi khóa màn hình. | Phải tự chọn mở trong container nào; dễ vô tình ghi đè làm văng ứng dụng đang dùng dở. |
 | **4. Chế độ Chứng chỉ mua (`.p12` + `.mobileprovision`)** | **Cài đặt OTA trực tiếp**: Tự động ẩn toàn bộ nút/lịch Làm mới 7 ngày và **tuyệt đối không cần mở VPN (`LocalDevVPN`)** khi cài đặt, cập nhật hay quản lý ứng dụng. | SideStore bắt buộc đi qua VPN loopback; muốn cài bằng chứng chỉ mua không VPN phải cài thêm app thứ 3 (ESign / Feather / KSign). |
-| **5. Tự động Hand-off `LocalDevVPN` & Tự chạy tiếp khi Cập nhật** | **Luồng 1 chạm thông minh**: Bấm Cập nhật / Làm mới → Tự kiểm tra `LocalDevVPN`, chưa mở thì tự nhảy sang mở VPN → Tự quay lại `∞Sideload` và **tự chạy tiếp một mạch** cho đến khi hoàn tất → **Tự động tắt VPN** ngay sau khi xong để không ảnh hưởng mạng hay Tailscale. | Phải tự mở app VPN bật trước, tự quay lại app bấm lần 2 mới chạy, và phải tự nhớ tắt VPN thủ công. |
+| **5. Tích hợp sẵn WireGuard cục bộ `127.0.0.1:51820` & ưu tiên `LocalDevVPN › WireGuard`** | **0 cần VPS, 0 cần app lách luật**: Tích hợp sẵn bộ phản xạ WireGuard trong lõi app, xuất `Loopback.conf` 1 chạm sang **WireGuard chính chủ trên App Store** (tương thích luôn `SideStore.conf`); vẫn giữ tự bật/tắt 1 chạm cho máy còn `LocalDevVPN` cũ và không ngắt nhầm WireGuard. | Phải cấu hình rời từng thành phần và không có nút xuất cấu hình tích hợp gọn ngay trong bộ quản lý 3 container. |
 | **6. Cài Không Dây từ iPhone sang iPhone (`Peer-to-Peer Wi-Fi`)** | **Hoàn toàn không cần dây cáp & không cần máy tính**: Chỉ cần 2 máy iPhone bắt chung Wi-Fi, máy đã có `∞Sideload` sẽ ghép nối không dây (qua mã PIN 6 số), ký và cài thẳng `∞Sideload` kèm sẵn file ghép đôi sang iPhone thứ 2! | Hoàn toàn không có tính năng cài đặt & tạo pairing không dây từ iPhone sang iPhone. |
-| **7. Ghép đôi trực tiếp trên máy (iOS 27+)** | Hỗ trợ **Ghép nối ngay trên thiết bị (`pair_host`)** qua Wi-Fi, bắn thông báo mã PIN 6 số trực tiếp trên màn hình Cài đặt iOS mà không cần máy tính. | Phụ thuộc công cụ `idevice_pair` / `jitterbugpair` trên máy tính. |
+| **7. Cài mới & Ghép đôi không cần PC (iOS 27+ · `a-Shell mini` + WireGuard)** | Hướng dẫn cài trực tiếp trên iOS 27+ qua **[`a-Shell mini`](https://apps.apple.com/app/id1543537943)** (thay Open Minis đã bị gỡ) và **WireGuard** chính chủ, sao chép 1 chạm lệnh cài + link `Sideload.ipa` mới nhất ngay trong app! | Phải tự tìm và cài rời từng công cụ bên ngoài. |
 | **8. Trình dọn dẹp Slot trực quan khi đầy 3 App** | Quét trực tiếp thiết bị qua `installation_proxy`, hiển thị danh sách các app đang chiếm slot của Apple ID và cho phép bấm **Gỡ & Cài tiếp** ngay trong 1 bảng chọn. | Chỉ báo lỗi chung chung (*Max 3 apps reached*), người dùng phải tự thoát ra màn hình chính tìm xóa mò. |
 | **9. Tạo Icon Màn hình chính & Widget thông minh** | **1 chạm tạo Icon Màn hình chính** (tự động chép Deep Link + Ảnh Icon Base64 và mở thẳng Phím tắt mẫu) kèm **Widget Màn hình chính** hiển thị nhanh các ứng dụng vừa mở, trạng thái `★★★` và hạn ký. | Tạo Shortcut/WebClip thủ công nhiều bước phức tạp. |
 | **10. Song ngữ Việt/Anh (`VI`/`EN`) & AI Crash Diagnostics** | Chuyển đổi **Tiếng Việt / Tiếng Anh** tức thì ngay trên thanh công cụ; tích hợp trình kiểm tra Mach-O & sao chép Crash Log 1 chạm để gửi cho AI hỗ trợ sửa lỗi. | Giao diện tiếng Anh, nhật ký lỗi kỹ thuật rời rạc khó tra cứu. |
 
 ---
 
-## 📦 Tải Xuống Bản Phát Hành Mới Nhất (`v0.1.0-b1048`)
+## 📦 Tải Xuống Bản Phát Hành Mới Nhất (`v0.1.0-b1097`)
 
 > 🔗 **Trang GitHub Công Khai Chính Thức (Public Repo):** <https://github.com/hongson117/InfinitySideload-releases>  
 > *(Lưu ý: Luôn gửi link có hậu tố **`-releases`** ở trên cho người dùng; kho `hongson117/InfinitySideload` không có hậu tố `-releases` là kho mã nguồn nội bộ Private).*
 
 | Gói Tải Về | Mục Đích Sử Dụng | Liên Kết Tải Trực Tiếp (Release & Mirror) |
 | :--- | :--- | :--- |
-| **Bộ cài USB Windows (`isl-windows.zip`)** | Cài lần đầu & tạo file ghép đôi trên Windows 10/11 (x64) | [Tải `isl-windows.zip` (Chính)](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-windows.zip) · [Link dự phòng](https://github.com/hongson117/InfinitySideload-releases/raw/main/isl-windows.zip) |
-| **Bộ cài USB macOS (`isl-macos-universal.zip`)** | Cài lần đầu & tạo file ghép đôi trên macOS (Apple Silicon & Intel) | [Tải `isl-macos-universal.zip` (Chính)](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-macos-universal.zip) · [Link dự phòng](https://github.com/hongson117/InfinitySideload-releases/raw/main/isl-macos-universal.zip) |
-| **`Sideload.ipa` (∞Sideload All-in-One)** | Gói IPA duy nhất (tự động cài cả **∞Sideload Chính + Phụ 1 + Phụ 2** ngay khi mở ứng dụng) | [Tải `Sideload.ipa`](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/Sideload.ipa) |
-| **`app-updates.json`** | Nguồn JSON kiểm tra cập nhật tự động ngay trong ứng dụng | [`app-updates.json`](https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/app-updates.json) |
+| **Cấu hình WireGuard (`Loopback.conf`)** | Nạp vào app **[WireGuard chính chủ (App Store)](https://apps.apple.com/app/id1441195209)** để loopback `10.7.0.1` cục bộ **0 cần VPS** (tương thích `SideStore.conf`) | [Tải `Loopback.conf`](https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/Loopback.conf) |
+| **Bộ cài USB Windows (`isl-windows.zip`)** | Cài lần đầu & tạo file ghép đôi trên Windows 10/11 (x64) — đã đóng sẵn `Sideload.ipa` Build `1097` | [Tải `isl-windows.zip` (Chính)](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-windows.zip) · [Link dự phòng](https://github.com/hongson117/InfinitySideload-releases/raw/main/isl-windows.zip) |
+| **Bộ cài USB macOS (`isl-macos-universal.zip`)** | Cài lần đầu & tạo file ghép đôi trên macOS (Apple Silicon & Intel) — đã đóng sẵn `Sideload.ipa` Build `1097` | [Tải `isl-macos-universal.zip` (Chính)](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-macos-universal.zip) · [Link dự phòng](https://github.com/hongson117/InfinitySideload-releases/raw/main/isl-macos-universal.zip) |
+| **Bộ cài USB Linux (`isl-linux-x86_64.tar.gz`)** | Cài lần đầu & tạo file ghép đôi trên Linux `x86_64` — đã đóng sẵn `Sideload.ipa` Build `1097` | [Tải `isl-linux-x86_64.tar.gz` (Chính)](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-linux-x86_64.tar.gz) · [Link dự phòng](https://github.com/hongson117/InfinitySideload-releases/raw/main/isl-linux-x86_64.tar.gz) |
+| **`Sideload.ipa` (`v0.1.0-b1097` All-in-One)** | Gói IPA duy nhất (tự động cài cả **∞Sideload Chính + Phụ 1 + Phụ 2** ngay khi mở ứng dụng) | [Tải `Sideload.ipa`](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/Sideload.ipa) |
+| **`app-updates.json`** | Nguồn JSON kiểm tra cập nhật tự động ngay trong ứng dụng (`build 1097`) | [`app-updates.json`](https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/app-updates.json) |
+
+### Thay đổi trong build 1097 (`v0.1.0-b1097` · WireGuard cục bộ `127.0.0.1:51820` & `a-Shell mini`)
+
+- **Tích hợp sẵn bộ phản xạ WireGuard cục bộ (`127.0.0.1:51820`, 0 cần VPS):** Tự triển khai chuẩn WireGuard `Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s` ngay trong lõi Rust (`wg_loopback.rs`), tương thích hoàn toàn với `Loopback.conf` và `SideStore.conf` của `em_proxy`. Chạy 100% offline tại máy (`<1 ms`), tự khởi động khi mở app và tự gắn lại socket khi quay từ nền về foreground.
+- **Xuất `Loopback.conf` 1 chạm sang WireGuard:** Trong **Cài đặt → Địa chỉ VPN loopback** và tab **Thiết bị** có sẵn nút **Xuất `Loopback.conf` vào WireGuard (0 cần VPS)** cùng dòng trạng thái xanh **`127.0.0.1:51820 · Sẵn sàng`**. *(Lưu ý: nếu máy có SideStore đang chạy nền, hãy vuốt đóng SideStore trước để nhả cổng UDP `51820`).*
+- **Tinh gọn chỉ còn đúng 2 VPN theo ưu tiên `LocalDevVPN › WireGuard`:** Loại bỏ hoàn toàn `sing-box` và `Karing`; máy nào vẫn còn `LocalDevVPN` cũ vẫn hoạt động tự bật/tắt như trước, còn máy mới chỉ cần tải **[WireGuard chính chủ miễn phí trên App Store](https://apps.apple.com/app/id1441195209)**. Tuỳ chọn tự tắt VPN chỉ áp dụng cho `LocalDevVPN` và không ngắt nhầm WireGuard.
+- **Chuyển hướng dẫn cài không cần PC (iOS 27+) từ Open Minis sang `a-Shell mini`:** Do Apple đã gỡ Open Minis khỏi App Store, mục cài không cần PC trong app chuyển sang dùng **[`a-Shell mini`](https://apps.apple.com/app/id1543537943)** + `siboot` kèm nút sao chép 1 chạm lệnh chạy và link `Sideload.ipa` mới nhất.
+- **Đồng bộ trọn bộ cài USB `b1097` (Windows / macOS Universal / Linux `x86_64`) & danh sách Anisette v3 mới (`1094`–`1097`):** Đã cập nhật 5 máy chủ Anisette v3 hoạt động ổn định và tự động thử lại khi gặp phiên cũ.
+
+### Thay đổi trong build 1076 (`v0.1.0-b1076` · Hợp nhất nhánh `main`)
+
+- **Bộ cài mồi 1 lệnh không cần máy tính trên iOS 27+ (`isl-boot` cho Open Minis):** Cài trực tiếp **∞Sideload** lên iPhone/iPad mới tinh chỉ với 1 dòng lệnh trong ứng dụng **Open Minis** (`1.16+`) kèm **LocalDevVPN**, có giao diện Web tiếng Việt trực quan (`127.0.0.1`), tự ghép nối iOS 27, hỗ trợ ký bằng cả **Apple ID cá nhân** lẫn **Chứng chỉ mua (`.p12` + `.mobileprovision`)** và tự động chép sẵn `pairing.plist` + khóa ký/chứng chỉ vào bên trong ứng dụng.
+- **Nâng cấp Tự ghép nối iOS 27, LocalDevVPN & Liên kết 1-chạm bên trong ứng dụng:** Lưu cố định định danh máy chủ `host_alt_irk` và cặp khóa Ed25519 qua các lần ghép nối lại; giữ tiến trình nền bằng âm thanh tĩnh `mixWithOthers` + thông báo mã PIN 6 số ưu tiên cao (`timeSensitive`); tự chuẩn hóa địa chỉ `LocalDevVPN` (`/32`, `10.7.1.1` → `10.7.0.1`); hỗ trợ liên kết `isideload://install?url=...` để tải IPA 1 chạm vào Container hoặc ký cài trực tiếp.
+- **Khóa cố định ứng dụng Widget theo quyền người dùng & tinh gọn menu (`1075`):** Khi chọn *Ghim cố định làm Widget & đồng bộ ngay*, ứng dụng được đánh dấu ưu tiên cao nhất (`user_selected = YES`), tuyệt đối không bị ghi đè khi mở hoặc chuẩn bị ứng dụng khác; lược bỏ các mục trùng lặp trong menu `⋯`.
+- **Hoàn thiện Ký Chứng Chỉ Mua (`.p12` + 1 file `.mobileprovision`), VPN Extension & Tương thích iOS 27.2 (`1071`–`1074`):** Hỗ trợ chứng chỉ `.p12` mã hóa legacy OpenSSL RC2/3DES kèm gói chỉ có 1 file `.mobileprovision`, hỗ trợ ký cài ứng dụng có `PacketTunnel` VPN Extension (như Shadowrocket), tùy chọn giữ Tweak đi kèm IPA, sửa lỗi văng `BackgroundAssets` trên iOS 27.2 (như *The Piano*) và bổ sung công cụ thu thập Crash Log `.ips` 3 tầng.
+
+### Thay đổi trong build 1069 (`v0.1.0-b1069`)
+
+- **Sửa lỗi kẹt / đơ màn hình logo X (`com.atebits.Tweetie2` 12.14+ / NeoFreeBird / `BHTwitter`):** Bổ sung lớp ảo hóa `UserNotifications` (`SICUserNotificationsVirtualization`) gỡ cổng chờ quyền thông báo (`NotDetermined -> Denied` & chuẩn hóa callback `requestAuthorizationWithOptions:`), giúp X vượt qua màn hình khởi động mượt mà trong container mà không cần cài lại IPA.
+- **Tương thích sâu `BHTwitter` / `NeoFreeBird` & tự động cách ly dylib bypass sideload xung đột:** Thiết lập môi trường container tương thích cho X (`new_inapp_webview = NO`) và tự động cách ly các dylib bypass sideload liên kết yếu (`zxPluginsInject.dylib`, `sideloadKeychainFix.dylib`) ngay khi khởi động trong khi vẫn bảo toàn `CydiaSubstrate` và `BHTwitter.dylib`.
+- **Hợp nhất lên nhánh chính (`main`) & đồng bộ bộ cài USB:** Hợp nhất toàn bộ cải tiến từ `1066`–`1069` vào nhánh `main` (`66260d1`), đồng bộ bộ cài USB Windows (`isl-windows.zip`) và macOS Universal (`isl-macos-universal.zip`) kèm sẵn `Sideload.ipa` Build 1069.
+
+### Thay đổi trong build 1068 (`v0.1.0-b1068`)
+
+- **Gia hạn nhanh không cần cài lại (`misagent` fast profile refresh):** Khi không có thay đổi nhị phân/entitlement, bấm **Làm mới / Gia hạn** chỉ cấp provisioning profile 7 ngày mới trực tiếp qua `misagent` mà không phải ký lại hay đóng app (tự động chuyển sang ký đầy đủ nếu phát hiện bất kỳ sai khác nào).
+- **Ảo hóa `UniformTypeIdentifiers` (`UTType`) cho ứng dụng khách:** Nạp các định nghĩa `UTExportedTypeDeclarations`, `UTImportedTypeDeclarations` và `CFBundleDocumentTypes` từ `Info.plist` của ứng dụng khách vào runtime `UTType`, sửa triệt để lỗi văng khi khởi động trên **Bazaart 27.0.8** (`public.woff`, `public.woff2`, `me.bazaart.project`) và các ứng dụng dùng UTI tùy biến (người dùng chỉ cần cập nhật `∞Sideload` lên 1068, không cần *Chuẩn bị lại* app đã nhập).
+- **Hướng dẫn chuyển chứng chỉ ngay trong app & bộ cài USB:** Giải thích rõ cơ chế Apple ID miễn phí (1 chứng chỉ / 10 App ID / 3 app) ngay trên màn hình thu hồi chứng chỉ khi xuất hiện `iSideload Windows` / `iSideload macOS`, và sửa kiểm tra build mục tiêu của `Phụ 1 / Phụ 2` khi cập nhật trong ứng dụng.
+
+### Thay đổi trong build 1066 (`v0.1.0-b1066`)
+
+- Đồng bộ trọn bộ **Ứng dụng iOS (`Sideload.ipa`, `SideloadRunner1.ipa`, `SideloadRunner2.ipa`)** và **Bộ cài USB Windows (`isl-windows.zip`) + macOS Universal (`isl-macos-universal.zip`)** từ nhánh ổn định chuẩn (`b2d115c`).
+- Kiến trúc **Thuần 2 / 3 Container** (mặc định 3 Container `★★★`) kèm trình gỡ ứng dụng sideload ngoài luồng 1 chạm.
+- Tương thích sâu No-JIT GOT Rebinding (`SICHookSafety`), ảo hóa Keychain/SecKey, StoreKit & Crash-Guard cho các IPA thương mại/tweak (BeautyPlus, Oxford Dictionary, InShot, Instagram, YouTube...).
+- Cả hai gói `isl-windows.zip` và `isl-macos-universal.zip` đều đóng kèm trực tiếp `Sideload.ipa` Build 1066 đã kiểm chứng SHA-256 (`BUILD-SOURCE.json` & `INSTALLER-BUILD.json`).
+
+### Thay đổi trong build 1049
+
+- Sửa lỗi container đọc mất thông báo lỗi của bộ nạp thư viện, khiến Flutter có thể nhận handle rỗng thay vì thử thư viện dự phòng. Chuỗi lỗi này được ghi nhận khi Dictionary/Oxford 16.8.1 khởi động SQLite.
+- Giữ nguyên cơ chế chọn thư viện của ứng dụng; không thay SQLite hoặc thêm alias riêng cho Oxford.
+- Kiểm thử native macOS tái hiện lỗi 1048 và xác nhận bản sửa giữ lỗi, thử được thư viện dự phòng, hỗ trợ các dạng đường dẫn và giữ lỗi riêng theo thread. Ngày 2026-11-10, người dùng xác nhận Oxford 16.8.1 đã qua màn hình khởi động và có thể đóng màn hình chọn gói để vào giao diện chính trên 1049. Tính năng tải dữ liệu và hành vi quảng cáo vẫn đang được kiểm tra; chưa xác nhận đầy đủ chức năng của bản IPA.
+- App chính và hai runner cùng build 1049. **Bộ cài USB Windows/macOS vẫn là gói 1048**, không build lại trong lần phát hành này; người đã cài dùng mục cập nhật trong app để lên 1049.
 
 ### Thay đổi trong build 1048
 
@@ -63,6 +123,23 @@ Trước đây, để vượt giới hạn **3 ứng dụng** của tài khoản
 
 ## 🤖 Phần 1: Giao Thức Thực Thi Dành Cho AI Agent (AI Execution Playbook)
 
+Tài liệu này hỗ trợ cả **AI trò chuyện hướng dẫn trên điện thoại** (ChatGPT, Gemini, Claude, Grok, AI trong Open Minis) lẫn **AI Agent thực thi trực tiếp trên máy tính** (Codex, Claude Code, Antigravity, Cursor):
+
+### Nhánh 1A — Người dùng không có máy tính (Cài trực tiếp trên iPhone/iPad chạy iOS 27+ qua `a-Shell mini` + WireGuard)
+> *(Lưu ý: `Open Minis` và `LocalDevVPN` đã bị Apple gỡ khỏi App Store từ tháng 12/2026; máy nào đã cài sẵn Open Minis từ trước vẫn dùng được `OPEN-MINIS.md`, còn máy mới dùng quy trình `a-Shell mini` + `WireGuard` dưới đây).*
+- **Quy tắc cho AI khi hướng dẫn Nhánh 1A:**
+  1. Xác nhận máy đang chạy **iOS / iPadOS 27.0+** (nếu iOS `17.4 – 26.x`, chuyển sang Nhánh 1B dùng cáp USB 1 lần hoặc cài không dây từ một chiếc iPhone đã có `∞Sideload`).
+  2. Hướng dẫn tải miễn phí [**a-Shell mini**](https://apps.apple.com/app/id1543537943) và [**WireGuard**](https://apps.apple.com/app/id1441195209) từ App Store, bật *Chế độ nhà phát triển* và Wi-Fi.
+  3. Mở *a-Shell mini*, dán lệnh khởi chạy `siboot`:
+     ```sh
+     curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh | sh
+     ```
+  4. Làm theo hướng dẫn trên trang web trong `a-Shell mini` để nạp `Loopback.conf` vào WireGuard & tự ghép nối iOS 27+, sau đó chọn **Install → Any IPA / Link** và dán link chính thức:
+     ```text
+     https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/Sideload.ipa
+     ```
+
+### Nhánh 1B — AI Agent chạy trên máy tính của người dùng (Windows hoặc macOS qua cáp USB)
 Nếu bạn là một **AI Agent** đang chạy trên máy tính của người dùng (Windows hoặc macOS) và được yêu cầu *"Cài ∞Sideload vào iPhone cho tôi"* hoặc *"Sửa lỗi ghép đôi / cập nhật ∞Sideload"*, hãy thực hiện chính xác theo quy trình tự động dưới đây:
 
 ### Bước 1. Kiểm tra Hệ điều hành & Môi trường kết nối USB
@@ -124,14 +201,35 @@ Nếu bạn là một **AI Agent** đang chạy trên máy tính của người 
 | `-80045` / `-45025` / `anisette` | Máy chủ Anisette đang bận hoặc bị Apple từ chối | Để trống ô Anisette URL trong Cài đặt để app tự động xoay vòng qua 4 máy chủ (`ani.jkcoxson.com` → `mac-ani.jkcoxson.com` → `ani.npeg.us` → `ani.sidestore.io`). |
 | `0xe8008015` / `0xe800801c` / `ApplicationVerificationFailed` | Chưa bật Developer Mode hoặc lỗi chữ ký | Vào **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển (Developer Mode)** → Bật → Khởi động lại iPhone → Bấm **Bật (Turn On)** và nhập mật mã. |
 | `Untrusted Developer` (Nhà phát triển chưa được tin cậy) | Chưa tin cậy chứng chỉ Apple ID | Vào **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** → Chọn email Apple ID dưới mục *Ứng dụng nhà phát triển* → Bấm **Tin cậy**. |
-| `Không thấy thiết bị qua LocalDevVPN (10.7.0.1)` | Chưa bật LocalDevVPN hoặc file ghép đôi hết hiệu lực | 1. Cài **LocalDevVPN** (hoặc **StosVPN**) từ App Store và bật Connect.<br>2. Nếu vẫn báo lỗi `pair-verify`: ghép nối lại ngay trên máy (**Cài đặt → Thiết bị và ghép đôi → Ghép nối ngay trên máy**) hoặc chạy `--pair-only` qua cáp USB. |
+| `MAXIMUM DEVELOPMENT CERTIFICATES REACHED` / `7460` (`iSideload Windows` / `iSideload macOS`) | Apple ID miễn phí có 10 App ID / 7 ngày nhưng **chỉ giới hạn tối đa 1 chứng chỉ phát triển** tại một thời điểm. Bộ cài PC/Mac vừa dùng suất đó để cài app vào iPhone/iPad và giữ khóa riêng trên máy tính. | **Nên thu hồi (`Revoke`)** để chuyển chứng chỉ về iPhone/iPad:<br>1. **Khuyên dùng:** Bấm **Cancel** → vào **Cài đặt → Gia hạn ∞Sideload (`Renew ∞Sideload`)** → tích chọn **`iSideload Windows`** / **`iSideload macOS`** → bấm **Thu hồi và ký tiếp** (cài Phụ 1/2 và tự ký lại cả bản Chính trong 1 lượt).<br>2. Nếu đã thu hồi ngay lúc cài **Phụ 1**: **đừng đóng hẳn app vội**, hãy vào ngay **Cài đặt → Gia hạn ∞Sideload** để ký đè bản Chính sang chứng chỉ mới.<br>3. Mỗi iPhone/iPad nên dùng **1 Apple ID miễn phí riêng**. |
+| `Không thấy thiết bị qua VPN loopback (10.7.0.1)` | Chưa bật WireGuard (`Loopback.conf`) / LocalDevVPN, cổng `51820` đang bị SideStore chiếm, hoặc file ghép đôi hết hiệu lực | 1. Tải **[WireGuard chính chủ (App Store)](https://apps.apple.com/app/id1441195209)** → trong ∞Sideload bấm **Xuất `Loopback.conf` vào WireGuard (0 cần VPS)** → bật công tắc `Loopback` (hoặc bật **LocalDevVPN** nếu máy còn cài sẵn).<br>2. Nếu có **SideStore** chạy nền, vuốt đóng SideStore trước để nhả cổng `127.0.0.1:51820`.<br>3. Nếu vẫn báo lỗi `pair-verify`: chạy `--pair-only` qua cáp USB (chế độ 2 / 4). |
 | Chỉ hiện `★★` (2 sao), chưa lên `★★★` (3 sao) | Tài khoản miễn phí chạm trần 3 app sideload trên thiết bị, hoặc thiếu 1 Runner | Bấm vào nút **`★★`** ở góc trên bên phải tab **Ứng dụng**:<br>- Nếu thiếu Runner, app sẽ tự ký và cài bổ sung.<br>- Nếu đầy 3 slot của tài khoản miễn phí, bảng **Dọn dẹp Slot** sẽ hiện ra để gỡ bớt 1 app ngoài và cài ngay `∞Sideload 2`. |
 
 ---
 
-## 💻 Phần 2: Hướng Dẫn Cài Đặt Chi Tiết Cho Người Dùng (3 Phương Thức)
+## 💻 Phần 2: Hướng Dẫn Cài Đặt Chi Tiết Cho Người Dùng (4 Phương Thức)
 
-### Phương Thức 1: Cài Đặt Từ Laptop / PC Windows (Qua Cáp USB)
+### Phương Thức 1 (Mới — Không Cần Máy Tính): Cài Trực Tiếp Ngay Trên iPhone / iPad Qua Open Minis (iOS / iPadOS 27+)
+
+![Hướng dẫn cài đặt ∞Sideload 1 lệnh qua Open Minis](https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/assets/open-minis-install.jpg)
+
+> 💡 **Bạn muốn có AI cầm tay chỉ việc từng bước?** Mở ChatGPT / Gemini / Claude trên điện thoại và dán câu này vào:  
+> `Đọc https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/OPEN-MINIS.md và hướng dẫn tôi cài ∞Sideload từng bước một.`  
+> *(Xem bản hướng dẫn đầy đủ & bảng xử lý lỗi tại [**`OPEN-MINIS.md`**](OPEN-MINIS.md)).*
+
+1. **Chuẩn bị (iOS / iPadOS 27.0+):** Bật **Chế độ nhà phát triển** (*Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển*), bật **Wi-Fi** (tạm tắt VPN), rồi tải miễn phí 2 ứng dụng trên App Store: [**Open Minis (1.16+)**](https://apps.apple.com/app/id6759188481) và [**LocalDevVPN**](https://apps.apple.com/app/id6755608044).
+2. **Chạy 1 lệnh duy nhất trong Open Minis:** Mở **Open Minis** → bấm biểu tượng **Terminal (`>_`)** góc trên phải → chọn **Shell Terminal**, dán đầy đủ dòng lệnh sau (có cả `| sh` ở cuối) rồi nhấn **Enter**:
+   ```sh
+   wget -qO- https://raw.githubusercontent.com/hongson117/InfinitySideload-releases/main/install.sh | sh
+   ```
+3. **Tự ghép nối ngay trên máy:** Trên bảng giao diện **∞Sideload Bootstrap** bật lên (nếu lỡ vuốt đóng thì nhấn `Enter` trong Terminal để mở lại):
+   - Bấm **Bắt đầu ghép nối** (để nguyên khung phát âm thanh nhỏ chạy nền).
+   - Mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** → kéo xuống dưới cùng chạm vào **`Ghép nối với InfinitySideload`** (`Pair with InfinitySideload`) → nhập mật mã khóa máy và **mã PIN 6 chữ số** hiện trên thông báo.
+4. **Bật LocalDevVPN & Ký cài đặt:** Quay lại Open Minis bấm **Mở LocalDevVPN** → bật **Connect** → quay lại bấm **Tiếp tục**, sau đó chọn **Apple ID cá nhân** (7 ngày / 1 năm) hoặc **Chứng chỉ mua (`.p12` + `.mobileprovision`)** để cài thẳng **∞Sideload** kèm sẵn file ghép nối ra màn hình chính!
+
+---
+
+### Phương Thức 2: Cài Đặt Từ Laptop / PC Windows (Qua Cáp USB — Mọi bản iOS 17.4+ & iOS 27)
 
 #### Bước 1: Chuẩn bị trên Windows
 1. Cài đặt **Apple Devices** (từ Microsoft Store) hoặc **iTunes** bản chính thức từ trang chủ Apple để máy tính có đầy đủ Driver USB và dịch vụ `Apple Mobile Device Service`.
@@ -152,16 +250,23 @@ Nếu bạn là một **AI Agent** đang chạy trên máy tính của người 
    - Sau đó nhấn **Enter** trên cửa sổ máy tính để tiếp tục.
 3. **Giữ màn hình iPhone mở khóa** và **đóng hẳn app ∞Sideload** (nếu đang mở) trong vài giây để công cụ tự động tạo và chép file **Remote Pairing (`pairing.plist`)** vào bên trong ứng dụng.
 
-#### Bước 4: Tin cậy Chứng chỉ & Bật LocalDevVPN trên iPhone
+#### Bước 4: Tin cậy Chứng chỉ & Thiết lập WireGuard Loopback (0 cần VPS) trên iPhone
 1. Trên iPhone, vào **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** → chạm vào tên tài khoản Apple ID của bạn → bấm **Tin cậy (Trust)**.
-2. Mở App Store, tải ứng dụng miễn phí **LocalDevVPN** (hoặc **StosVPN**), mở lên và bấm **Connect** (cho phép thêm cấu hình VPN nếu được hỏi).
-3. Mở **∞Sideload** trên iPhone:
+2. Mở App Store, tải ứng dụng miễn phí **[WireGuard](https://apps.apple.com/app/id1441195209)** (iOS 15+). *(Nếu máy vẫn còn cài sẵn **LocalDevVPN** từ trước thì vẫn dùng bình thường theo ưu tiên `LocalDevVPN › WireGuard`).*
+3. Mở **∞Sideload** trên iPhone → vào **Cài đặt → Địa chỉ VPN loopback** (kiểm tra dòng xanh **`WireGuard cục bộ: 127.0.0.1:51820 · Sẵn sàng`**) → bấm **Xuất `Loopback.conf` vào WireGuard (0 cần VPS)** → chọn biểu tượng **WireGuard → Lưu** → bật công tắc `Loopback` trong WireGuard rồi quay lại **∞Sideload**:
    - Ngay lần mở đầu tiên, **∞Sideload** sẽ tự động kiểm tra và cài thêm các Container phụ (**`∞Sideload 1`** và **`∞Sideload 2`**) để nâng tổng số Container lên **`★★★` (3 sao)**.
    - Từ thời điểm này trở đi, **bạn không bao giờ cần dùng đến máy tính nữa!**
 
+> ⚠️ **Quan trọng khi dùng Apple ID miễn phí — Bảng báo `MAXIMUM DEVELOPMENT CERTIFICATES REACHED` (thu hồi `iSideload Windows` / `iSideload macOS`):**
+> - **Vì sao mới cài, còn nhiều App ID mà vẫn báo hết chứng chỉ?** Apple tách riêng hạn mức **10 App ID / 7 ngày & 3 app đang chạy** với giới hạn cứng **tối đa 1 Chứng chỉ phát triển (`Development Certificate`)** cho mỗi Apple ID miễn phí. Lúc cài qua USB, Windows/Mac đã dùng 1 suất đó (`iSideload Windows` / `iSideload macOS`, khóa riêng nằm trên PC), nên lần đầu tự ký trên iPhone/iPad cần **Thu hồi (`Revoke`)** chứng chỉ tạm của máy tính để cấp chứng chỉ nằm ngay trên iPhone/iPad.
+> - **Cách làm an toàn (để bản Chính không mất chữ ký):**
+>   1. **Cách gọn nhất (khuyên dùng):** Bấm **Cancel** ở bảng chứng chỉ → vào tab **Cài đặt (`Settings`) → Gia hạn ∞Sideload (`Renew ∞Sideload`)** → tích chọn **`iSideload Windows`** (hoặc **`iSideload macOS`**) → bấm **Thu hồi và ký tiếp (`Revoke & Continue Signing`)** → xác nhận. App sẽ tạo chứng chỉ của iPhone/iPad, cài đủ **Phụ 1 + Phụ 2** và **tự ký đè lại luôn bản Chính** sang chứng chỉ mới.
+>   2. **Nếu đã bấm `Revoke & Continue Signing` lúc cài Phụ 1:** **đừng vuốt đóng app vội**, hãy vào ngay tab **Cài đặt → Gia hạn ∞Sideload (`Renew ∞Sideload`)** để ký lại bản Chính sang chứng chỉ mới.
+> - **Dùng nhiều máy (iPhone + iPad):** Mỗi thiết bị tự ký độc lập nên dùng **1 Apple ID miễn phí riêng** để không vô tình thu hồi chứng chỉ của máy còn lại.
+
 ---
 
-### Phương Thức 2: Cài Đặt Từ MacBook / macOS (Qua Cáp USB)
+### Phương Thức 3: Cài Đặt Từ MacBook / macOS (Qua Cáp USB — Mọi bản iOS 17.4+ & iOS 27)
 
 #### Bước 1: Chuẩn bị trên macOS (Hỗ trợ cả chip Apple Silicon M1–M4 & Intel)
 1. Tải gói **[`isl-macos-universal.zip`](https://github.com/hongson117/InfinitySideload-releases/releases/latest/download/isl-macos-universal.zip)** và giải nén ra thư mục `Downloads` (sẽ tạo ra thư mục `iSideload-macOS`).
@@ -179,11 +284,11 @@ Nếu bạn là một **AI Agent** đang chạy trên máy tính của người 
    - Chọn **`1`** (Tiếng Việt) hoặc **`3`** (English) để **Cài mới từ đầu + Tự động ghép đôi**.
    - Chọn **`2`** (Tiếng Việt) hoặc **`4`** (English) nếu chỉ muốn **Sửa file ghép đôi** mà không cần đăng nhập lại Apple ID.
 3. Nhập Apple ID, mật khẩu và mã 2FA.
-4. Giữ iPhone mở khóa để công cụ hoàn tất nạp file Remote Pairing → Tin cậy chứng chỉ trong **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** → Bật **LocalDevVPN** và mở **∞Sideload**.
+4. Giữ iPhone mở khóa để công cụ hoàn tất nạp file Remote Pairing → Tin cậy chứng chỉ trong **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** → Bật **LocalDevVPN** và mở **∞Sideload**. *(Lần đầu tự ký trên iPhone/iPad nếu thấy bảng báo hết chứng chỉ và hiện `iSideload macOS`, xem hướng dẫn thu hồi an toàn ngay ở ghi chú mục Windows Bước 4 bên trên).*
 
 ---
 
-### Phương Thức 3: Cài Đặt Từ Một iPhone Khác Đã Có Sẵn ∞Sideload (Peer-to-Peer Wi-Fi — Không Cần Máy Tính)
+### Phương Thức 4: Cài Đặt Từ Một iPhone Khác Đã Có Sẵn ∞Sideload (Peer-to-Peer Wi-Fi — Không Cần Máy Tính)
 
 Nếu bạn (hoặc người thân/bạn bè) đã có một chiếc iPhone cài sẵn **∞Sideload** (gọi là **Máy hỗ trợ**), bạn có thể cài **∞Sideload** sang chiếc iPhone thứ hai (gọi là **Máy nhận**, chạy iOS/iPadOS 27 trở lên) chỉ bằng mạng Wi-Fi chung mà **không cần bất kỳ máy tính nào**:
 
@@ -315,8 +420,9 @@ Nếu bạn muốn **khóa cố định** một ứng dụng quan trọng trong 
    - Khi bạn nhập và chuẩn bị một ứng dụng có chứa tiện ích mở rộng Widget, dưới tên ứng dụng sẽ tự động xuất hiện nhãn:  
      *`⊞ Hỗ trợ Widget (chọn ⋯ để đặt làm Widget)`*.
    - *(Ngay khi bạn bấm **Chuẩn bị** một ứng dụng có hỗ trợ Widget, ∞Sideload cũng tự động kích hoạt ứng dụng đó làm Widget mặc định).*
-2. **Chuyển đổi ứng dụng hiển thị trên Widget:**
-   - Nếu bạn có nhiều ứng dụng hỗ trợ Widget, bấm vào nút **`⋯`** của ứng dụng muốn hiển thị → chọn **Đặt làm Widget & đồng bộ ngay** (ứng dụng đang được chọn sẽ hiện nhãn màu xanh *`⊞ Đang hiển thị trên Widget ∞Sideload`*).
+2. **Ghim cố định ứng dụng hiển thị trên Widget (Quyền ưu tiên cao nhất):**
+   - Bấm vào nút **`⋯`** của ứng dụng bạn muốn hiển thị → chọn **Ghim cố định làm Widget & đồng bộ ngay** (ứng dụng được ghim sẽ hiện nhãn *`📌 Đã ghim cố định trên Widget ∞Sideload`*).
+   - Lựa chọn ghim của bạn có quyền ưu tiên cao nhất: việc mở, sử dụng hay chuẩn bị bất kỳ ứng dụng nào khác trong Container sẽ **không bao giờ tự động thay thế** Widget bạn đã chọn.
    - Bạn cũng có thể bấm **`⋯` → Đồng bộ lại Widget ngay** bất cứ lúc nào để làm mới dữ liệu tức thì.
 3. **Đưa Widget ra Màn hình chính iPhone:**
    - Ra ngoài Màn hình chính của iPhone → nhấn giữ vào vùng trống cho đến khi các biểu tượng rung nhẹ.
@@ -328,11 +434,9 @@ Nếu bạn muốn **khóa cố định** một ứng dụng quan trọng trong 
 
 ## 🔄 Phần 7: Các Tính Năng Quan Trọng Khác Của ∞Sideload
 
-### 1. Tự Động Bật / Tắt LocalDevVPN Thông Minh (`Chỉ bật VPN khi cài/ký lại, xong tự tắt`)
-- Mặc định trong tab **Cài đặt**, tuỳ chọn **"Chỉ bật VPN khi cài/ký lại, xong tự tắt"** được **BẬT sẵn**.
-- Mỗi khi cần cài thêm Runner, gia hạn chữ ký hoặc cập nhật phiên bản mới:
-  1. **∞Sideload** tự động gọi mở **LocalDevVPN** để kết nối loopback (`10.7.0.1`) rồi tự động quay trở lại **∞Sideload** làm tiếp công việc.
-  2. Ngay sau khi cài/ký xong (khoảng 2,5 giây), **∞Sideload** tự động ngắt LocalDevVPN để không làm ảnh hưởng đến mạng Internet bình thường, iCloud hay các VPN khác như Tailscale/Cloudflare WARP.
+### 1. Bộ Phản Xạ WireGuard Cục Bộ (`127.0.0.1:51820`) & Ưu Tiên `LocalDevVPN › WireGuard`
+- **∞Sideload** tích hợp sẵn máy chủ phản xạ WireGuard (`em_proxy` / `Loopback.conf` / `SideStore.conf`) chạy ngay tại `127.0.0.1:51820` bên trong app (**0 cần VPS, 0 cần mở cổng, phản hồi `<1 ms`**).
+- Với máy dùng **WireGuard** (`AllowedIPs = 10.7.0.1/32`), kết nối chỉ định tuyến duy nhất IP nội bộ `10.7.0.1` nên không làm chậm mạng Internet thường; tuỳ chọn *"Chỉ bật VPN khi cài/ký lại, xong tự tắt"* tự động bỏ qua WireGuard để tránh làm gián đoạn và chỉ tự bật/tắt nếu máy đang dùng **LocalDevVPN** cũ.
 
 ### 2. Tự Động Gia Hạn Chữ Ký 7 Ngày (Auto-Refresh & Shortcuts Automation)
 - **Tự gia hạn khi mở app:** Khi bất kỳ ứng dụng nào còn dưới **2 ngày** hạn ký, ngay khi bạn mở **∞Sideload**, app sẽ tự động bật VPN và ký mới lại toàn bộ (`∞Sideload 1` → `∞Sideload 2` → `∞Sideload` Chính).
