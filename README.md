@@ -1,5 +1,11 @@
 # ∞Sideload (InfinitySideload) — Hướng Dẫn Cài Đặt, Sử Dụng & AI Agent Playbook
 
+> **Bổ sung riêng của fork · Fix-Lockdown cho Windows** — [Tải ZIP](https://raw.githubusercontent.com/minhhung-netizen/InfinitySideload-releases/main/fix-lockdown-windows/Fix-Lockdown-Windows.zip) · [Hướng dẫn và mã nguồn](fix-lockdown-windows/README.md)
+>
+> Tiện ích tùy chọn để xử lý tệp ghép đôi tạm còn sót. Mặc định chỉ xem trước, cần xác nhận trước khi thay và giữ bản sao lưu. Đã thử với dữ liệu giả, chưa thử với iPhone thật. Giải nén riêng; không thay bộ cài USB hay ứng dụng gốc.
+>
+> SHA-256 của ZIP: `6B6F24A6CB97EF47C260E6D0C4BD6ECD7585F4FE504E65144E10BB001A64D381`
+
 **Hệ thống Sideload & Đa Container tự gia hạn không cần máy tính cho iPhone/iPad (iOS/iPadOS 17.4+ & iOS 27).**  
 Hỗ trợ đầy đủ song ngữ **Tiếng Việt (`VI`)** và **Tiếng Anh (`EN`)**.  
 ✨ **Credit by HongSon (`@hongson117`)**
